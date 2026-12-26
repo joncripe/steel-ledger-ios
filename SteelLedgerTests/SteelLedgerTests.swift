@@ -16,7 +16,7 @@ final class SteelLedgerTests: XCTestCase {
         let bundle = Bundle.main
         XCTAssertEqual(bundle.bundleIdentifier, "app.steelledger.ios.dev")
         let name = bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-        XCTAssertEqual(name, "Steel Ledger Dev")
+        XCTAssertEqual(name, "Wrong Name")
         let encrypts = bundle.object(forInfoDictionaryKey: "ITSAppUsesNonExemptEncryption")
         XCTAssertEqual(encrypts as? Bool, false)
     }
