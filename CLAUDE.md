@@ -1,0 +1,21 @@
+# CLAUDE.md
+
+## What this repo is
+
+The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
+
+## Where the "why" lives
+
+- Project scope and repo map: [`steel-ledger-infra/docs/scope.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/scope.md)
+- iOS decisions: [`docs/adr`](./docs/adr)
+- The rented Mac: [`steel-ledger-infra/docs/mac-setup.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/mac-setup.md)
+- Jira: project `TSL`, epic `TSL-4` (iOS App)
+
+## Conventions
+
+- Setup, commands, branches and commits: [CONTRIBUTING.md](./CONTRIBUTING.md)
+- The Xcode version is set only in `.xcode-version`. It also decides the `swift-format` version.
+- Files added under `SteelLedger/` or `SteelLedgerTests/` join their target automatically. Don't list them in `project.pbxproj`.
+- `Info.plist` is generated. Its values are build settings in the project file.
+- Tests use XCTest, so CI can show the file and line of a failure on the PR.
+- Public repo: never commit certificates, provisioning profiles, keys or a team ID. PR checks run unsigned and get no secrets.
