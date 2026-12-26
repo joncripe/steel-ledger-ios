@@ -42,6 +42,28 @@ One squashed commit per ticket: `TSL-123 Past-tense summary`. Small changes with
 - `main` is protected, and CI must pass before merging.
 - New architecturally significant decision? Add an ADR to [`docs/adr`](docs/adr), don't only describe it in a PR.
 
+## Releasing
+
+- **Dev:** merging to `main` uploads Steel Ledger Dev to TestFlight, unless only Markdown changed. To upload it without a merge, use Actions > TestFlight > Run workflow on `main` and pick `dev`.
+- **Release:** the same manual run with `release` picked uploads Steel Ledger.
+- **Failed upload:** open the run and pick Re-run failed jobs. It reuses the signed build, which is kept for 1 day. After that, pick Re-run all jobs, on the newest run only and within 30 days.
+- **Failed after `UPLOAD SUCCEEDED`:** Apple has the build and won't take the same build number twice. Check App Store Connect first. If the build isn't usable, fix the cause and upload a new one.
+
+CI sets the build number.
+
+## Renewing signing files
+
+The certificate and both profiles expire yearly. Replace all three together, then update `DIST_CERT_P12`, `DIST_CERT_PASSWORD` and `PROVISIONING_PROFILE` in both the `dev` and `release` environments. The files are stored as base64, and each environment has its own profile.
+
+Without a Mac, make the signing request and `.p12` in Git Bash. macOS can refuse the `.p12` without the last three flags:
+
+```
+openssl genrsa -out dist.key 2048
+MSYS_NO_PATHCONV=1 openssl req -new -key dist.key -out dist.csr -subj "/CN=Steel Ledger Distribution"
+openssl x509 -inform DER -in distribution.cer -out distribution.pem
+openssl pkcs12 -export -inkey dist.key -in distribution.pem -out dist.p12 -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1
+```
+
 ## Review
 
 Solo for now: self-review before merge.

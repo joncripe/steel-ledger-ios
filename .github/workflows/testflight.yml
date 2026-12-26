@@ -1,0 +1,186 @@
+name: TestFlight
+run-name: TestFlight ${{ inputs.environment || 'dev' }} from ${{ github.ref_name }}
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: App to upload (main only)
+        type: choice
+        options: [dev, release]
+        required: true
+
+permissions:
+  contents: read
+
+# One run per app. A newer run replaces one still waiting, never one in progress.
+concurrency:
+  group: testflight-${{ inputs.environment || 'dev' }}
+  cancel-in-progress: false
+
+# Setting bash explicitly turns on pipefail, so xcbeautify can't hide a failure.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
+          xcodebuild -version
+
+      - name: Set up signing
+        env:
+          DIST_CERT_P12: ${{ secrets.DIST_CERT_P12 }}
+          DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
+          PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
+        run: |
+          umask 077
+          mkdir "$RUNNER_TEMP/signing"
+          cd "$RUNNER_TEMP/signing"
+          base64 --decode <<< "$DIST_CERT_P12" > cert.p12
+          base64 --decode <<< "$PROVISIONING_PROFILE" > app.mobileprovision
+          security cms -D -i app.mobileprovision > profile.plist
+
+          team_id=$(plutil -extract TeamIdentifier.0 raw -o - profile.plist)
+          echo "::add-mask::$team_id"
+          app_id=$(plutil -extract Entitlements.application-identifier raw -o - profile.plist)
+          profile_uuid=$(plutil -extract UUID raw -o - profile.plist)
+          {
+            echo "TEAM_ID=$team_id"
+            echo "BUNDLE_ID=${app_id#*.}"
+            echo "PROFILE_UUID=$profile_uuid"
+          } >> "$GITHUB_ENV"
+
+          profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          mkdir -p "$profiles"
+          cp app.mobileprovision "$profiles/$profile_uuid.mobileprovision"
+
+          keychain="$PWD/signing.keychain-db"
+          password=$(openssl rand -hex 32)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import cert.p12 -k "$keychain" -P "$DIST_CERT_PASSWORD" -T /usr/bin/codesign
+          # Lets codesign use the key without a password prompt.
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain"
+
+      # The attempt number keeps the build number unique when a run is rerun.
+      # Renaming this file restarts run_number, and Apple refuses build numbers it has seen.
+      - name: Archive
+        env:
+          SCHEME: ${{ inputs.environment == 'release' && 'Release' || 'Dev' }}
+          BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+        run: |
+          xcodebuild archive \
+            -project SteelLedger.xcodeproj \
+            -scheme "$SCHEME" \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/SteelLedger.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" 2>&1 | xcbeautify --renderer github-actions --preserve-unbeautified
+
+      # By default the export may replace the build number.
+      - name: Export IPA
+        run: |
+          cat > "$RUNNER_TEMP/signing/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$BUNDLE_ID</key><string>$PROFILE_UUID</string></dict>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/SteelLedger.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/signing/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" 2>&1 | xcbeautify --renderer github-actions --preserve-unbeautified
+
+      # Public repo: anyone signed in to GitHub can download this, so only the IPA goes in.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ipa
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Remove signing files
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing/signing.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/signing" "$RUNNER_TEMP/SteelLedger.xcarchive" "$RUNNER_TEMP/export"
+          rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+
+  # Separate job so a failed upload can be rerun without rebuilding.
+  upload:
+    name: upload
+    needs: build
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ipa
+          path: ${{ runner.temp }}/ipa
+
+      # altool can exit 0 after a rejection or without a verdict, so only a VALID
+      # status passes. Plain text, because its JSON output can lose the reason when
+      # Apple's processing fails.
+      - name: Upload and wait for processing
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          umask 077
+          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/private_keys"
+          trap 'rm -rf "$API_PRIVATE_KEYS_DIR"' EXIT
+          mkdir "$API_PRIVATE_KEYS_DIR"
+          printf '%s\n' "$ASC_KEY_P8" > "$API_PRIVATE_KEYS_DIR/AuthKey_$ASC_KEY_ID.p8"
+
+          log="$RUNNER_TEMP/altool.log"
+          status=0
+          xcrun altool --upload-package "$RUNNER_TEMP"/ipa/*.ipa --platform ios --wait \
+            --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID" 2>&1 | tee "$log" || status=$?
+
+          if [ "$status" -ne 0 ] || ! grep -q 'BUILD-STATUS: *VALID' "$log"; then
+            reason=$(grep -A 15 -E 'ERROR:|PROCESSING-ERRORS' "$log" | head -c 3000 || true)
+            reason=${reason:-No reason given. See the log of this step.}
+            if grep -q 'UPLOAD SUCCEEDED' "$log"; then
+              reason="Apple received this build. Check App Store Connect before rerunning. $reason"
+            fi
+            reason=${reason//'%'/%25}
+            reason=${reason//$'\r'/%0D}
+            reason=${reason//$'\n'/%0A}
+            echo "::error title=TestFlight upload failed::$reason"
+            exit 1
+          fi
