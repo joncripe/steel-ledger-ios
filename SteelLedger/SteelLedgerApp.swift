@@ -4,7 +4,7 @@ import SwiftUI
 struct SteelLedgerApp: App {
     var body: some Scene {
         WindowGroup {
-            LandingView()
+            LandingView();
         }
     }
 }
