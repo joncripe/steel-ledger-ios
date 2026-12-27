@@ -1,0 +1,52 @@
+# Weekly pass rate and run time for the pipelines (ADR 0003). The report is the run's
+# summary. The run fails when something is flagged, which turns the README badge red.
+name: Build health
+
+on:
+  schedule:
+    - cron: '23 9 * * 1' # Mondays 09:23 UTC (3-4am US Central)
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/build-health.yml]
+
+permissions:
+  actions: read
+
+# Setting bash explicitly turns on pipefail, so tee can't hide a failure.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  report:
+    name: report
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      # Runs come newest first. Cancelled ones were usually replaced by a newer push.
+      REPORT: |
+        def median: sort | .[length / 2 | floor];
+        map(select(.conclusion != "cancelled"))
+        | map(select(.conclusion == "success")) as $passed
+        | ($passed | map((.updatedAt | fromdate) - (.startedAt | fromdate))) as $times
+        | (if length >= 3 and all(.[:3][]; .conclusion != "success") then "❌ last 3 runs failed"
+          elif ($times | length) >= 10 and ($times[:5] | median) >= 2 * ($times[5:] | median) then "❌ last 5 runs twice as slow"
+          else "✅" end) as $status
+        | "\($passed | length) of \(length) | \(if $times == [] then "-" else "\($times | median / 60 | round) min" end) | \($status) |"
+    steps:
+      - name: Report
+        run: |
+          {
+            echo '| Pipeline | Passed | Typical time | Status |'
+            echo '| --- | --- | --- | --- |'
+            for workflow in ci.yml testflight.yml; do
+              echo -n "| $workflow | "
+              gh run list --workflow "$workflow" --status completed --limit 30 \
+                --json conclusion,startedAt,updatedAt --jq "$REPORT"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY" report.md
+
+      - name: Fail if flagged
+        run: "! grep '❌' report.md"
