@@ -26,7 +26,7 @@ To fix formatting:
 xcrun swift-format format --in-place --recursive .
 ```
 
-CI runs the same checks on every PR and marks failures on the changed files.
+CI runs the same checks on every PR that touches the app and marks failures on the changed files. PRs that only change docs, workflows or other repo files skip the build.
 
 ## Branch naming
 

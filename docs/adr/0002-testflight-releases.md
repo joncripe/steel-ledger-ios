@@ -17,7 +17,7 @@ There are two apps, dev and release, each with its own bundle ID.
 - Xcode's cloud-managed signing: needs Admin access, and an Admin key can also manage the team's users.
 - fastlane match: adds a second encrypted store for the same files, and fastlane itself.
 
-**Dev on merge, release by hand.** A merge to `main` uploads the dev app, unless only Markdown changed. The release app is only uploaded by a manual run from `main`, which can also upload dev.
+**Dev on merge, release by hand.** A merge to `main` uploads the dev app, unless only docs, workflows or other repo files changed. The release app is only uploaded by a manual run from `main`, which can also upload dev.
 
 - Release on tags: the `release` environment would have to accept tags, which can point at commits outside `main`.
 - Release on every merge: leaves no point at which to choose what is released.
