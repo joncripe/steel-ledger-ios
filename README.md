@@ -21,6 +21,8 @@ graph LR
     App -->|REST| API[Steel Ledger API]
 ```
 
+Built so far: a one-screen app and the pipeline that ships it to TestFlight. The API connection and features come later.
+
 ## How changes ship
 
 PR → checks → merge to main → dev app on TestFlight → click to ship the release app
