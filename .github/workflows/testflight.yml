@@ -4,7 +4,13 @@ run-name: TestFlight ${{ inputs.environment || 'dev' }} from ${{ github.ref_name
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    # Keep in sync with ci.yml.
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
+      - .gitignore
+      - CODEOWNERS
+      - LICENSE
   workflow_dispatch:
     inputs:
       environment:
