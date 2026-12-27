@@ -60,3 +60,12 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Signing files
+*.p12
+*.p8
+*.cer
+*.key
+*.csr
+*.pem
+*.mobileprovision

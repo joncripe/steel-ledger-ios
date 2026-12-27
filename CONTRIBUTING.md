@@ -66,4 +66,4 @@ openssl pkcs12 -export -inkey dist.key -in distribution.pem -out dist.p12 -certp
 
 ## Review
 
-Solo for now: self-review before merge.
+Solo for now: self-review before merge. [CODEOWNERS](CODEOWNERS) requests review automatically once a second contributor joins.
