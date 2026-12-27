@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/joncripe/steel-ledger-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/joncripe/steel-ledger-ios/actions/workflows/ci.yml)
 [![TestFlight](https://github.com/joncripe/steel-ledger-ios/actions/workflows/testflight.yml/badge.svg?branch=main)](https://github.com/joncripe/steel-ledger-ios/actions/workflows/testflight.yml)
+[![Build health](https://github.com/joncripe/steel-ledger-ios/actions/workflows/build-health.yml/badge.svg?branch=main)](https://github.com/joncripe/steel-ledger-ios/actions/workflows/build-health.yml)
 
 The iOS app for The Steel Ledger, where squires beseech their liege lords for arms and armor.
 
