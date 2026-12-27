@@ -9,8 +9,16 @@ The iOS app for The Steel Ledger, where squires beseech their liege lords for ar
 
 - [Run it locally](CONTRIBUTING.md#local-setup)
 - [What the project is and how the repos fit together](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/scope.md)
-- [Architecture diagram](https://github.com/joncripe/steel-ledger-infra#the-plan)
+- [Full architecture diagram](https://github.com/joncripe/steel-ledger-infra#the-plan)
 - [Decisions](docs/adr/)
+
+## The plan
+
+```mermaid
+graph LR
+    TF[TestFlight] -->|installs| App[iOS app<br/>SwiftUI]
+    App -->|REST| API[Steel Ledger API]
+```
 
 ## How changes ship
 

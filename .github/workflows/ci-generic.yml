@@ -1,0 +1,17 @@
+# The inverse of ci.yml. `check` is required to merge, so this reports a passing
+# `check` for PRs that ci.yml ignores. Keep `paths` the same as its `paths-ignore`.
+name: CI (generic)
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['**.md']
+
+permissions: {}
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Nothing to build or test."
