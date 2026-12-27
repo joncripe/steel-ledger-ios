@@ -5,7 +5,12 @@ name: CI (generic)
 on:
   pull_request:
     branches: [main]
-    paths: ['**.md']
+    paths:
+      - '**.md'
+      - '.github/**'
+      - .gitignore
+      - CODEOWNERS
+      - LICENSE
 
 permissions: {}
 

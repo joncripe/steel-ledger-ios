@@ -3,7 +3,13 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    paths-ignore: ['**.md'] # keep in sync with ci-generic.yml
+    # Keep in sync with ci-generic.yml and testflight.yml.
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
+      - .gitignore
+      - CODEOWNERS
+      - LICENSE
 
 permissions:
   contents: read

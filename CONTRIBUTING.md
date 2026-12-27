@@ -44,7 +44,7 @@ One squashed commit per ticket: `TSL-123 Past-tense summary`. Small changes with
 
 ## Releasing
 
-- **Dev:** merging to `main` uploads Steel Ledger Dev to TestFlight, unless only Markdown changed. To upload it without a merge, use Actions > TestFlight > Run workflow on `main` and pick `dev`.
+- **Dev:** merging to `main` uploads Steel Ledger Dev to TestFlight, unless only docs, workflows or other repo files changed. To upload it without a merge, use Actions > TestFlight > Run workflow on `main` and pick `dev`.
 - **Release:** the same manual run with `release` picked uploads Steel Ledger.
 - **Failed upload:** open the run and pick Re-run failed jobs. It reuses the signed build, which is kept for 1 day. After that, pick Re-run all jobs, on the newest run only and within 30 days.
 - **Failed after `UPLOAD SUCCEEDED`:** Apple has the build and won't take the same build number twice. Check App Store Connect first. If the build isn't usable, fix the cause and upload a new one.
