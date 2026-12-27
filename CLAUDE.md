@@ -18,6 +18,6 @@ The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
 - Files added under `SteelLedger/` or `SteelLedgerTests/` join their target automatically. Don't list them in `project.pbxproj`.
 - `Info.plist` is generated. Its values are build settings in the project file.
 - Tests use XCTest, so CI can show the file and line of a failure on the PR.
-- Public repo: never commit certificates, provisioning profiles, keys or a team ID. PR checks run unsigned and get no secrets.
+- Public repo: never commit certificates, provisioning profiles, keys or a team ID. PR checks run unsigned and get no signing secrets.
 - Merging to `main` uploads the dev app to TestFlight, and the release app is a manual run ([ADR 0002](./docs/adr/0002-testflight-releases.md)). Signing secrets live only in the `dev` and `release` GitHub Environments.
-- Pin GitHub Actions to a full commit SHA, with the version in a comment.
+- Pin GitHub Actions to a full commit SHA, with the version in a comment. Exception: the shared workflows in `steel-ledger-infra` are called from `main`.
