@@ -13,22 +13,6 @@ Open `SteelLedger.xcodeproj`, pick a scheme and run it in a simulator:
 
 Both can be installed side by side. Tests run from `Dev`.
 
-## Checks
-
-```
-xcrun swift-format lint --strict --recursive .
-swiftlint lint --strict
-xcodebuild test -project SteelLedger.xcodeproj -scheme Dev -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
-```
-
-To fix formatting:
-
-```
-xcrun swift-format format --in-place --recursive .
-```
-
-CI runs the same checks on every PR that touches the app and marks failures on the changed files. PRs that only change docs, workflows or other repo files skip the build.
-
 ## Branch naming
 
 One branch per Jira ticket, named after the key (e.g. `TSL-56`). Small changes with no ticket use `type/short-description`, e.g. `fix/broken-link`.
@@ -39,6 +23,7 @@ Past-tense title, no body. Work on a ticket starts with its key: `TSL-123 Past-t
 
 ## Pull requests
 
+- Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change docs, workflows or other repo files skip the build.
 - Fill out the PR template.
 - `main` is protected, and CI must pass before merging.
 - New architecturally significant decision? Add an ADR to [`docs/adr`](../docs/adr), don't only describe it in a PR.

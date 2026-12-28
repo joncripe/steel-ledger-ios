@@ -14,7 +14,7 @@ The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
 
 ## Conventions
 
-- Setup, commands, branches and commits: [CONTRIBUTING.md](./.github/CONTRIBUTING.md)
+- Setup, checks, branches and commits: [CONTRIBUTING.md](./.github/CONTRIBUTING.md)
 - Swift only builds on a Mac, so on Windows CI is the build. If `check` fails, run `gh pr checks`, then `gh run view <run id> --log-failed`.
 - The Xcode version is set only in `.xcode-version`. It also decides the `swift-format` version.
 - Files added under `SteelLedger/` or `SteelLedgerTests/` join their target automatically. Don't list them in `project.pbxproj`.
