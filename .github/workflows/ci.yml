@@ -40,6 +40,14 @@ jobs:
       - name: Lint
         run: xcrun swift-format lint --strict --recursive . 2>&1 | xcbeautify --renderer github-actions
 
+      - name: Lint comments
+        run: |
+          if grep -rn 'swiftlint:disable' SteelLedger SteelLedgerTests; then
+            echo "::error::Don't switch lint rules off in code. Fix the cause, or change the rule in .swiftlint.yml."
+            exit 1
+          fi
+          swiftlint lint --strict --reporter github-actions-logging
+
       # Parallel test output leaves out the file and line of a failure.
       - name: Build and test
         run: |

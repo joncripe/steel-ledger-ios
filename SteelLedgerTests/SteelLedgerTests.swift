@@ -5,8 +5,8 @@ final class SteelLedgerTests: XCTestCase {
     func testBundledGIF() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "hello-there", withExtension: "gif"))
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
-        // Reduce Motion holds frame 40.
-        XCTAssertGreaterThan(CGImageSourceGetCount(source), 40)
+        let heldFrame = 40
+        XCTAssertGreaterThan(CGImageSourceGetCount(source), heldFrame)
         let frame = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
         XCTAssertEqual(frame.width, 480)
         XCTAssertEqual(frame.height, 240)

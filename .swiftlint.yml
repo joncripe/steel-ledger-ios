@@ -1,0 +1,23 @@
+only_rules:
+  - custom_rules
+
+included:
+  - SteelLedger
+  - SteelLedgerTests
+
+custom_rules:
+  comments:
+    name: Comments
+    regex: '(?-s)^[ \t]*(?!// (?!TODO|FIXME|HACK|XXX|NOTE)[A-Z][\w''&/.-]*(?: [\w''&/.-]+){0,4}(?<!\.)$|// See (?:https://|docs/)\S+$)(?://|/\*).*$'
+    message: "Comments only say where something is: one line, either a label of up to five words (// Sign-in form) or a pointer (// See <docs/ path or https URL>). Put how it works in names, types or tests, and why in an ADR."
+    severity: error
+  trailing_comments:
+    name: Trailing comments
+    regex: '\S[ \t]+(?://|/\*)'
+    message: "Put the comment on its own line."
+    severity: error
+  stacked_comments:
+    name: Stacked comments
+    regex: '(?-s)^[ \t]*//.*\n[ \t]*//'
+    message: "Keep comments to one line."
+    severity: error
