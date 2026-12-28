@@ -28,3 +28,7 @@ Built so far: a one-screen app and the pipeline that ships it to TestFlight. The
 PR → checks → merge to main → dev app on TestFlight → click to ship the release app
 
 PR checks: `swift-format` · `build` · `XCTest`
+
+## Built with AI
+
+I build this with Claude Code as a coding assistant. I make the design decisions, review the changes, and own the result. The reasoning is in the [decision records](docs/adr/).
