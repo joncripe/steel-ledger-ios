@@ -8,7 +8,7 @@ The iOS app for The Steel Ledger, where squires beseech their liege lords for ar
 
 **Stack:** SwiftUI · XCTest · swift-format · GitHub Actions · TestFlight
 
-- [Run it locally](CONTRIBUTING.md#local-setup)
+- [Run it locally](.github/CONTRIBUTING.md#local-setup)
 - [What the project is and how the repos fit together](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/scope.md)
 - [Full architecture diagram](https://github.com/joncripe/steel-ledger-infra#the-plan)
 - [Decisions](docs/adr/)

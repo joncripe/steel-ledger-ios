@@ -14,7 +14,7 @@ The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
 
 ## Conventions
 
-- Setup, commands, branches and commits: [CONTRIBUTING.md](./CONTRIBUTING.md)
+- Setup, commands, branches and commits: [CONTRIBUTING.md](./.github/CONTRIBUTING.md)
 - The Xcode version is set only in `.xcode-version`. It also decides the `swift-format` version.
 - Files added under `SteelLedger/` or `SteelLedgerTests/` join their target automatically. Don't list them in `project.pbxproj`.
 - Each feature gets its own folder, `SteelLedger/Features/<Name>/`.
