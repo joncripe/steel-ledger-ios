@@ -17,6 +17,7 @@ Both can be installed side by side. Tests run from `Dev`.
 
 ```
 xcrun swift-format lint --strict --recursive .
+swiftlint lint --strict
 xcodebuild test -project SteelLedger.xcodeproj -scheme Dev -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
 ```
 
