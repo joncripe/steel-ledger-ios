@@ -9,6 +9,7 @@ The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
 - Project scope and repo map: [`steel-ledger-infra/docs/scope.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/scope.md)
 - iOS decisions: [`docs/adr`](./docs/adr)
 - The rented Mac: [`steel-ledger-infra/docs/mac-setup.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/mac-setup.md)
+- Checks, comments and folder rules: [`steel-ledger-infra/docs/deterministic-checks.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/deterministic-checks.md)
 - Jira: project `TSL`, epic `TSL-4` (iOS App)
 
 ## Conventions
@@ -16,8 +17,8 @@ The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
 - Setup, commands, branches and commits: [CONTRIBUTING.md](./CONTRIBUTING.md)
 - The Xcode version is set only in `.xcode-version`. It also decides the `swift-format` version.
 - Files added under `SteelLedger/` or `SteelLedgerTests/` join their target automatically. Don't list them in `project.pbxproj`.
+- Each feature gets its own folder, `SteelLedger/Features/<Name>/`.
 - `Info.plist` is generated. Its values are build settings in the project file.
 - Tests use XCTest, so CI can show the file and line of a failure on the PR.
 - Public repo: never commit certificates, provisioning profiles, keys or a team ID. PR checks run unsigned and get no signing secrets.
 - Merging to `main` uploads the dev app to TestFlight, and the release app is a manual run ([ADR 0002](./docs/adr/0002-testflight-releases.md)). Signing secrets live only in the `dev` and `release` GitHub Environments.
-- Pin GitHub Actions to a full commit SHA, with the version in a comment. Exception: the shared workflows in `steel-ledger-infra` are called from `main`.
