@@ -27,7 +27,7 @@ Built so far: a one-screen app and the pipeline that ships it to TestFlight. The
 
 PR → checks → merge to main → dev app on TestFlight → click to ship the release app
 
-PR checks: `swift-format` · `build` · `XCTest`
+PR checks: `swift-format` · `SwiftLint` · `build` · `XCTest`
 
 ## Built with AI
 
