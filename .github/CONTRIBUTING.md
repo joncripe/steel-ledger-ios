@@ -48,8 +48,9 @@ Ticket work is one commit with the key and a brief title: `TSL-123 Brief title`.
 - **Release:** the same manual run with `release` picked uploads Steel Ledger.
 - **Failed upload:** open the run and pick Re-run failed jobs. It reuses the signed build, which is kept for 1 day. After that, pick Re-run all jobs, on the newest run only and within 30 days.
 - **Failed after `UPLOAD SUCCEEDED`:** Apple has the build and won't take the same build number twice. Check App Store Connect first. If the build isn't usable, fix the cause and upload a new one.
+- **Notes not set:** the run still passes, with a warning. Once no other TestFlight run is waiting, open it and rerun only the `notes` job. A rerun can replace a waiting run of the same app, and Re-run all jobs would upload another build.
 
-CI sets the build number.
+CI sets the build number, and fills in "What to Test" with the PRs merged since the last upload of the same app. Keep PR titles readable.
 
 ## Renewing signing files
 

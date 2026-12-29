@@ -39,6 +39,8 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 30
     environment: ${{ inputs.environment || 'dev' }}
+    outputs:
+      build-number: ${{ steps.archive.outputs.build-number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -87,6 +89,7 @@ jobs:
       # The attempt number keeps the build number unique when a run is rerun.
       # Renaming this file restarts run_number, and Apple refuses build numbers it has seen.
       - name: Archive
+        id: archive
         env:
           SCHEME: ${{ inputs.environment == 'release' && 'Release' || 'Dev' }}
           BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
@@ -101,6 +104,7 @@ jobs:
             CODE_SIGN_IDENTITY="Apple Distribution" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" 2>&1 | xcbeautify --renderer github-actions --preserve-unbeautified
+          echo "build-number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
 
       # By default the export may replace the build number.
       - name: Export IPA
@@ -191,3 +195,40 @@ jobs:
             echo "::error title=TestFlight upload failed::$reason"
             exit 1
           fi
+
+  # See docs/adr/0004-testflight-release-notes.md
+  notes:
+    name: notes
+    needs: [build, upload]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    environment: ${{ inputs.environment || 'dev' }}
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set What to Test
+        env:
+          TITLE: TestFlight ${{ inputs.environment || 'dev' }} from
+          BUILD_NUMBER: ${{ needs.build.outputs.build-number }}
+          GH_TOKEN: ${{ github.token }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          previous=$(gh run list --workflow testflight.yml --branch main --status success --limit 500 \
+            --json number,displayTitle,headSha --jq '
+              map(select(.number < (env.GITHUB_RUN_NUMBER | tonumber)
+                and (.displayTitle | startswith(env.TITLE))))[0].headSha // empty')
+          changes=$(git log --first-parent --merges --format='- %b' "${previous:+$previous..}$GITHUB_SHA")
+          printf '%s' "$changes" | node .github/scripts/release-notes.mjs
+
+      - name: Warn
+        if: failure()
+        run: echo "::warning title=TestFlight notes not set::The build was uploaded. See the log of this job."
