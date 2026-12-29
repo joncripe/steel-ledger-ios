@@ -16,6 +16,8 @@ The iOS app for The Steel Ledger, where squires beseech their liege lords for ar
 - [Decisions](docs/adr/)
 - [Metrics](https://joncripe.github.io/steel-ledger-ios/)
 
+<img src=".github/screenshot.png" alt="The app's first screen on an iPhone: a Hello there GIF above the title The Steel Ledger" width="250">
+
 ## The plan
 
 ```mermaid

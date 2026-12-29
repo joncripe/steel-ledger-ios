@@ -13,6 +13,18 @@ Open `SteelLedger.xcodeproj`, pick a scheme and run it in a simulator:
 
 Both can be installed side by side. Tests run from `Dev`.
 
+## Seeing the app without a Mac
+
+Push your commit, then run this from the repo root in PowerShell. It needs the [GitHub CLI](https://cli.github.com), signed in.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .github/scripts/screenshots.ps1
+```
+
+It runs the current commit in a small and a large iPhone simulator on GitHub, which takes 15 to 20 minutes. For another one, add `-Ref` with a branch, tag or full commit SHA. The results land in `screenshots/<run id>/`, which git ignores: screenshots at the default and largest text sizes, the build log and the app log. GitHub keeps its copy for 7 days.
+
+You can also start it from Actions > Screenshots > Run workflow.
+
 ## Branch naming
 
 One branch per Jira ticket, named after the key (e.g. `TSL-56`). Small changes with no ticket use `type/short-description`, e.g. `fix/broken-link`.

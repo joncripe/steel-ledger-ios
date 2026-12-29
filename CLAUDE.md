@@ -17,6 +17,7 @@ The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
 - Setup, checks, branches and commits: [CONTRIBUTING.md](./.github/CONTRIBUTING.md)
 - Docs here cover this repo only. For another repo, link to the [contract](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/scope.md#contracts) instead of describing its stack.
 - Swift only builds on a Mac, so on Windows CI is the build. If `check` fails, run `gh pr checks`, then `gh run view <run id> --log-failed`.
+- After changing a screen, look at it: [Seeing the app without a Mac](./.github/CONTRIBUTING.md#seeing-the-app-without-a-mac).
 - The Xcode version is set only in `.xcode-version`. It also decides the `swift-format` version.
 - Files added under `SteelLedger/` or `SteelLedgerTests/` join their target automatically. Don't list them in `project.pbxproj`.
 - Each feature gets its own folder, `SteelLedger/Features/<Name>/`. No check stops features using each other's code, so watch for it.
