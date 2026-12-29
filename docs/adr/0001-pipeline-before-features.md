@@ -16,7 +16,7 @@ Signing, bundle IDs and Apple's upload rules can fail a release whatever the app
 
 Build the pipeline first, around a one-screen app: PR checks, then TestFlight builds. Features come after the web client's.
 
-GitHub's runners do the routine builds. The rented Mac is only for work that needs Xcode or a simulator on screen.
+GitHub's runners do the routine builds. They are Intel for now, because GitHub ran short of Apple silicon runners in December 2026. A move to Apple silicon is planned (TSL-62). The rented Mac is only for work that needs Xcode or a simulator on screen.
 
 ## Consequences
 
@@ -24,3 +24,4 @@ GitHub's runners do the routine builds. The rented Mac is only for work that nee
 - The first feature starts with working checks and a way onto a phone.
 - Without a Mac, CI is the only way to compile a change, so feedback takes a full CI run.
 - The pipeline needs upkeep before there are features: `.xcode-version` has to move when Apple raises its minimum or GitHub drops that Xcode from the runner.
+- In `ci.yml`, `concurrency` belongs on the `check` job. On the workflow, a queued build is missing from the PR, and the pass from `ci-generic.yml` is enough to merge.
