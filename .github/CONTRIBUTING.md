@@ -37,7 +37,8 @@ Ticket work is one commit with the key and a brief title: `TSL-123 Brief title`.
 
 ## Pull requests
 
-- Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change `.md` files, `.claude/`, `.github/`, `.gitignore`, `CODEOWNERS` or `LICENSE` skip the build, except when they change `ci.yml`. For those, `ci-generic.yml` reports the `check` that merging needs, so keep its paths the opposite of the ones in `ci.yml`. `screenshots.yml` skips the same files, but runs when it changes itself instead of `ci.yml`.
+- Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change `.md` files, `.claude/`, `.github/`, `.gitignore`, `CODEOWNERS` or `LICENSE` skip the build, except when they change `ci.yml`. For those, `ci-generic.yml` reports the `check` that merging needs, so keep its paths the opposite of the ones in `ci.yml`. Only `ci.yml` itself is in both. `screenshots.yml` skips the same files, but runs when it changes itself instead of `ci.yml`.
+- `ci-generic.yml` also lints the workflows, new comments in them and in `.github/scripts/`, and the length of those scripts.
 - Fill out the PR template.
 - `main` is protected, and CI must pass before merging.
 - New architecturally significant decision? Add an ADR to [`docs/adr`](../docs/adr), don't only describe it in a PR.
