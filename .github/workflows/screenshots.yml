@@ -1,0 +1,91 @@
+name: Screenshots
+run-name: Screenshots of ${{ inputs.ref }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or full commit SHA
+        required: true
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  screenshots:
+    name: ${{ matrix.device }}
+    # See docs/adr/0001-pipeline-before-features.md
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17e, iPhone 17 Pro Max]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
+
+      - name: Build
+        run: |
+          mkdir "$RUNNER_TEMP/results"
+          xcodebuild build \
+            -project SteelLedger.xcodeproj \
+            -scheme Dev \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS="$(uname -m)" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee "$RUNNER_TEMP/results/build.log" \
+            | xcbeautify --renderer github-actions --preserve-unbeautified
+
+      - name: Boot simulator
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          simulator=$(xcrun simctl list devices available --json | jq -er '
+            [.devices | to_entries[] | .key as $runtime | .value[] | select(.name == env.DEVICE)
+              | {udid, version: [$runtime | scan("[0-9]+") | tonumber]}]
+            | max_by(.version).udid')
+          echo "SIMULATOR=$simulator" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$simulator" -b
+
+      - name: Take screenshots
+        run: |
+          take_screenshot() {
+            xcrun simctl ui "$SIMULATOR" content_size "$2"
+            xcrun simctl launch --terminate-running-process "$SIMULATOR" app.steelledger.ios.dev
+            sleep 30
+            xcrun simctl io "$SIMULATOR" screenshot "$RUNNER_TEMP/results/$1.png"
+          }
+          xcrun simctl status_bar "$SIMULATOR" override --time 9:41
+          xcrun simctl spawn "$SIMULATOR" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+          xcrun simctl install "$SIMULATOR" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/SteelLedger.app"
+          take_screenshot default-text large
+          take_screenshot largest-text accessibility-extra-extra-extra-large
+
+      - name: Save app log
+        if: ${{ !cancelled() && env.SIMULATOR != '' }}
+        run: |
+          xcrun simctl spawn "$SIMULATOR" log show --style compact \
+            --predicate 'process == "SteelLedger"' > "$RUNNER_TEMP/results/app.log"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.device }}
+          path: ${{ runner.temp }}/results
+          retention-days: 7

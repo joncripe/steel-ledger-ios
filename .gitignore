@@ -69,3 +69,6 @@ fastlane/test_output
 *.csr
 *.pem
 *.mobileprovision
+
+# Downloaded app screenshots
+/screenshots/
