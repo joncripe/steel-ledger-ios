@@ -14,6 +14,7 @@ The iOS app for The Steel Ledger, where squires beseech their liege lords for ar
 - [What the project is and how the repos fit together](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/scope.md)
 - [Full architecture diagram](https://github.com/joncripe/steel-ledger-infra#the-plan)
 - [Decisions](docs/adr/)
+- [Metrics](https://joncripe.github.io/steel-ledger-ios/)
 
 ## The plan
 
