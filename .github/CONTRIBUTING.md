@@ -15,15 +15,17 @@ Both can be installed side by side. Tests run from `Dev`.
 
 ## Seeing the app without a Mac
 
-Push your commit, then run this from the repo root in PowerShell. It needs the [GitHub CLI](https://cli.github.com), signed in.
+Every PR that changes the app gets screenshots of it, merged with `main`. Open the PR's Screenshots run from its checks and go to Summary, which links to a download for each iPhone. They take 15 to 20 minutes and aren't needed to merge.
+
+To see a commit without a PR, push it, then run this from the repo root in PowerShell. It needs the [GitHub CLI](https://cli.github.com), signed in.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .github/scripts/screenshots.ps1
 ```
 
-It runs the current commit in a small and a large iPhone simulator on GitHub, which takes 15 to 20 minutes. For another one, add `-Ref` with a branch, tag or full commit SHA. The results land in `screenshots/<run id>/`, which git ignores: screenshots at the default and largest text sizes, the build log and the app log. GitHub keeps its copy for 7 days.
+It runs the current commit on GitHub, which also takes 15 to 20 minutes. For another one, add `-Ref` with a branch, tag or full commit SHA. The results land in `screenshots/<run id>/`, which git ignores. You can also start it from Actions > Screenshots > Run workflow.
 
-You can also start it from Actions > Screenshots > Run workflow.
+Either way, you get a small and a large iPhone, each with screenshots at the default and largest text sizes, the build log and the app log. GitHub keeps them for 7 days.
 
 ## Branch naming
 
@@ -35,7 +37,7 @@ Ticket work is one commit with the key and a brief title: `TSL-123 Brief title`.
 
 ## Pull requests
 
-- Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change `.md` files, `.claude/`, `.github/`, `.gitignore`, `CODEOWNERS` or `LICENSE` skip the build, except when they change `ci.yml`. For those, `ci-generic.yml` reports the `check` that merging needs, so keep its paths the opposite of the ones in `ci.yml`.
+- Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change `.md` files, `.claude/`, `.github/`, `.gitignore`, `CODEOWNERS` or `LICENSE` skip the build, except when they change `ci.yml`. For those, `ci-generic.yml` reports the `check` that merging needs, so keep its paths the opposite of the ones in `ci.yml`. `screenshots.yml` skips the same files, but runs when it changes itself instead of `ci.yml`.
 - Fill out the PR template.
 - `main` is protected, and CI must pass before merging.
 - New architecturally significant decision? Add an ADR to [`docs/adr`](../docs/adr), don't only describe it in a PR.
