@@ -28,9 +28,13 @@ jobs:
       # Runs come newest first. Cancelled ones were usually replaced by a newer push.
       REPORT: |
         def median: sort | .[length / 2 | floor];
+        def seconds: (.updatedAt | fromdate) - (.startedAt | fromdate);
+        def skipped_build: .conclusion == "success" and seconds < 120;
         map(select(.conclusion != "cancelled"))
+        | map(select(skipped_build | not))
+        | .[:30]
         | map(select(.conclusion == "success")) as $passed
-        | ($passed | map((.updatedAt | fromdate) - (.startedAt | fromdate))) as $times
+        | ($passed | map(seconds)) as $times
         | (if length >= 3 and all(.[:3][]; .conclusion != "success") then "❌ last 3 runs failed"
           elif ($times | length) >= 10 and ($times[:5] | median) >= 2 * ($times[5:] | median) then "❌ last 5 runs twice as slow"
           else "✅" end) as $status
@@ -43,7 +47,7 @@ jobs:
             echo '| --- | --- | --- | --- |'
             for workflow in ci.yml testflight.yml; do
               echo -n "| $workflow | "
-              gh run list --workflow "$workflow" --status completed --limit 30 \
+              gh run list --workflow "$workflow" --status completed --limit 100 \
                 --json conclusion,startedAt,updatedAt --jq "$REPORT"
             done
           } | tee -a "$GITHUB_STEP_SUMMARY" report.md

@@ -16,7 +16,7 @@ Signing, bundle IDs and Apple's upload rules can fail a release whatever the app
 
 Build the pipeline first, around a one-screen app: PR checks, then TestFlight builds. Features come after the web client's.
 
-GitHub's runners do the routine builds. The rented Mac is only for work that needs Xcode or a simulator on screen.
+GitHub's runners do the routine builds. They are Intel for now, because GitHub ran short of Apple silicon runners in December 2026. A move to Apple silicon is planned (TSL-62). The rented Mac is only for work that needs Xcode or a simulator on screen.
 
 ## Consequences
 

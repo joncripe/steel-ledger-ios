@@ -10,7 +10,7 @@ CI is the only way to compile a change ([ADR 0001](0001-pipeline-before-features
 
 ## Decision
 
-A weekly workflow reads the last 30 runs of the PR checks and of TestFlight, and reports:
+A weekly workflow reads the last 30 runs of the PR checks and of TestFlight, leaving out PRs that skipped the build, and reports:
 
 - **Pass rate**, without cancelled runs, because a newer push usually replaced them.
 - **Typical time**, the median of the runs that passed, including waiting for a runner and for Apple.
