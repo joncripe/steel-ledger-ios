@@ -7,7 +7,7 @@ final class SteelLedgerTests: XCTestCase {
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
         let heldFrame = 40
         XCTAssertGreaterThan(CGImageSourceGetCount(source), heldFrame)
-        let frame = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        let frame = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, heldFrame, nil))
         XCTAssertEqual(frame.width, 480)
         XCTAssertEqual(frame.height, 240)
     }

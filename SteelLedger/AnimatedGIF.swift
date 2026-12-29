@@ -11,13 +11,23 @@ struct AnimatedGIF: UIViewRepresentable {
     func makeUIView(context: Context) -> UIImageView {
         let view = UIImageView()
         view.contentMode = .scaleAspectFit
-        let firstFrame = isAnimatingWhenMade ? 0 : Self.heldFrame
-        let options = [kCGImageAnimationStartIndex: firstFrame] as CFDictionary
-        CGAnimateImageAtURLWithBlock(url as CFURL, options) { [weak view] _, frame, stop in
+        guard isAnimatingWhenMade else {
+            view.image = heldImage
+            return view
+        }
+        CGAnimateImageAtURLWithBlock(url as CFURL, nil) { [weak view] _, frame, stop in
             view?.image = UIImage(cgImage: frame)
-            stop.pointee = view == nil || !isAnimatingWhenMade
+            stop.pointee = view == nil
         }
         return view
+    }
+
+    private var heldImage: UIImage? {
+        guard
+            let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+            let frame = CGImageSourceCreateImageAtIndex(source, Self.heldFrame, nil)
+        else { return nil }
+        return UIImage(cgImage: frame)
     }
 
     func updateUIView(_ view: UIImageView, context: Context) {}
