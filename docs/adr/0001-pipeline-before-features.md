@@ -25,3 +25,4 @@ GitHub's runners do the routine builds. They are Intel for now, because GitHub r
 - Without a Mac, CI is the only way to compile a change, so feedback takes a full CI run.
 - The pipeline needs upkeep before there are features: `.xcode-version` has to move when Apple raises its minimum or GitHub drops that Xcode from the runner.
 - In `ci.yml`, `concurrency` belongs on the `check` job. On the workflow, a queued build is missing from the PR, and the pass from `ci-generic.yml` is enough to merge.
+- In `ci.yml`, tests don't run in parallel, because parallel output leaves out the file and line of a failure.
