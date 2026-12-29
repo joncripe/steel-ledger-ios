@@ -42,3 +42,5 @@ PR checks: `swift-format` · `SwiftLint` · `build` · `XCTest`
 ## Built with AI
 
 I build this with Claude Code as a coding assistant. I make the design decisions, review the changes, and own the result. The reasoning is in the [decision records](docs/adr/).
+
+Temporary test line.
