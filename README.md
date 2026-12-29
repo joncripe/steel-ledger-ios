@@ -16,8 +16,6 @@ The iOS app for The Steel Ledger, where squires beseech their liege lords for ar
 - [Decisions](docs/adr/)
 - [Metrics](https://joncripe.github.io/steel-ledger-ios/)
 
-<img src=".github/screenshot.png" alt="The app's first screen on an iPhone: a Hello there GIF above the title The Steel Ledger" width="250">
-
 ## The plan
 
 ```mermaid
@@ -41,6 +39,18 @@ Built so far: a one-screen app and the pipeline that ships it to TestFlight. The
 PR → checks → merge to main → dev app on TestFlight → click to ship the release app
 
 PR checks: `swift-format` · `SwiftLint` · `build` · `XCTest`
+
+## Watching it grow
+
+<img src=".github/screenshot.png" alt="The app's first screen on an iPhone: a Hello there GIF above the title The Steel Ledger" align="left" hspace="12" width="110">
+
+**Now:** every PR that changes the app gets [screenshots](.github/CONTRIBUTING.md#seeing-the-app-without-a-mac) on a small and a large iPhone, at the default and largest text sizes.
+
+**Next:** a time-lapse. Each merge that changes how the app looks will save one frame, and they'll play in order here.
+
+Until then, this is the first screen.
+
+<br clear="left">
 
 ## Built with AI
 
