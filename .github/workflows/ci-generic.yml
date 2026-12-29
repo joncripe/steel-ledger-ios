@@ -11,13 +11,34 @@ on:
       - .gitignore
       - CODEOWNERS
       - LICENSE
-      - '!.github/workflows/ci.yml'
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   check:
     name: check
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - run: echo "Nothing to build or test."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Lint workflows
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+      - name: Lint changed comments
+        if: ${{ !cancelled() }}
+        run: node .claude/hooks/check-comments.mjs HEAD~1
+
+      - name: Limit script length
+        if: ${{ !cancelled() }}
+        run: |
+          git ls-files -z .github/scripts | xargs -0r awk '
+            FNR == 61 {
+              print "::error file=" FILENAME "::Over 60 lines. Simplify it, or exclude it in ci-generic.yml and explain why in the PR."
+              failed = 1
+            }
+            END { exit failed }'

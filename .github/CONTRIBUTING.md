@@ -37,7 +37,8 @@ Ticket work is one commit with the key and a brief title: `TSL-123 Brief title`.
 
 ## Pull requests
 
-- Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change `.md` files, `.claude/`, `.github/`, `.gitignore`, `CODEOWNERS` or `LICENSE` skip the build, except when they change `ci.yml`. For those, `ci-generic.yml` reports the `check` that merging needs, so keep its paths the opposite of the ones in `ci.yml`. `screenshots.yml` skips the same files, but runs when it changes itself instead of `ci.yml`.
+- Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change `.md` files, `.claude/`, `.github/`, `.gitignore`, `CODEOWNERS` or `LICENSE` skip the build, except when they change `ci.yml`. For those, `ci-generic.yml` reports the `check` that merging needs, so keep its paths the opposite of the ones in `ci.yml`. Only `ci.yml` itself is in both. `screenshots.yml` skips the same files, but runs when it changes itself instead of `ci.yml`.
+- `ci-generic.yml` also lints the workflows, new comments in them and in `.github/scripts/`, and the length of those scripts.
 - Fill out the PR template.
 - `main` is protected, and CI must pass before merging.
 - New architecturally significant decision? Add an ADR to [`docs/adr`](../docs/adr), don't only describe it in a PR.
@@ -48,8 +49,9 @@ Ticket work is one commit with the key and a brief title: `TSL-123 Brief title`.
 - **Release:** the same manual run with `release` picked uploads Steel Ledger.
 - **Failed upload:** open the run and pick Re-run failed jobs. It reuses the signed build, which is kept for 1 day. After that, pick Re-run all jobs, on the newest run only and within 30 days.
 - **Failed after `UPLOAD SUCCEEDED`:** Apple has the build and won't take the same build number twice. Check App Store Connect first. If the build isn't usable, fix the cause and upload a new one.
+- **Notes not set:** the run still passes, with a warning. Once no other TestFlight run is waiting, open it and rerun only the `notes` job. A rerun can replace a waiting run of the same app, and Re-run all jobs would upload another build.
 
-CI sets the build number.
+CI sets the build number, and fills in "What to Test" with the PRs merged since the last upload of the same app. Keep PR titles readable.
 
 ## Renewing signing files
 
