@@ -9,7 +9,7 @@ The iOS app for **The Steel Ledger**: SwiftUI, iPhone only, iOS 18 and later.
 - Project scope, repo map and contracts: [`steel-ledger-infra/docs/scope.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/scope.md)
 - iOS decisions: [`docs/adr`](./docs/adr)
 - The rented Mac: [`steel-ledger-infra/docs/mac-setup.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/mac-setup.md)
-- Checks, comments and folder rules: [`steel-ledger-infra/docs/deterministic-checks.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/deterministic-checks.md)
+- Checks, comments and folder rules: [`steel-ledger-infra/docs/deterministic-guardrails.md`](https://github.com/joncripe/steel-ledger-infra/blob/main/docs/deterministic-guardrails.md)
 - Jira: project `TSL`, epic `TSL-4` (iOS App)
 
 ## Conventions
