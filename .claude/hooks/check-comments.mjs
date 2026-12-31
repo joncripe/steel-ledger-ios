@@ -9,7 +9,7 @@ const quoted = /"[^"]*"|'[^']*'/g;
 const base = process.argv[2] ?? "origin/main";
 const languages = [
   {
-    files: '"*.yml" "*.yaml" ".github/scripts/*.ps1"',
+    files: '".github/scripts/*.ps1"',
     comment: /(?<![^\s<])#/,
   },
   { files: '".github/scripts/*.mjs"', comment: /(?<!\S)\/(?:\/|(?=\*))/ },

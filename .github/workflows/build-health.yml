@@ -1,10 +1,10 @@
-# Weekly pass rate and run time for the pipelines (ADR 0003). The report is the run's
-# summary. The run fails when something is flagged, which turns the README badge red.
+# See docs/adr/0003-build-health.md
 name: Build health
 
 on:
   schedule:
-    - cron: '23 9 * * 1' # Mondays 09:23 UTC (3-4am US Central)
+    # Early Monday morning
+    - cron: '23 9 * * 1'
   workflow_dispatch:
   pull_request:
     paths: [.github/workflows/build-health.yml]
@@ -12,7 +12,7 @@ on:
 permissions:
   actions: read
 
-# Setting bash explicitly turns on pipefail, so tee can't hide a failure.
+# See docs/adr/0001-pipeline-before-features.md
 defaults:
   run:
     shell: bash
@@ -25,7 +25,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      # Runs come newest first. Cancelled ones were usually replaced by a newer push.
+      # Newest runs first
       REPORT: |
         def median: sort | .[length / 2 | floor];
         map(select(.conclusion != "cancelled"))

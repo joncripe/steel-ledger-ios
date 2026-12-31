@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 
-# Setting bash explicitly turns on pipefail, so xcbeautify can't hide a failure.
+# See docs/adr/0001-pipeline-before-features.md
 defaults:
   run:
     shell: bash
