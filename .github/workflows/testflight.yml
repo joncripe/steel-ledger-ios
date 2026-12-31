@@ -22,12 +22,11 @@ on:
 permissions:
   contents: read
 
-# One run per app. A newer run replaces one still waiting, never one in progress.
 concurrency:
   group: testflight-${{ inputs.environment || 'dev' }}
   cancel-in-progress: false
 
-# Setting bash explicitly turns on pipefail, so xcbeautify can't hide a failure.
+# See docs/adr/0001-pipeline-before-features.md
 defaults:
   run:
     shell: bash
@@ -82,12 +81,11 @@ jobs:
           security set-keychain-settings "$keychain"
           security unlock-keychain -p "$password" "$keychain"
           security import cert.p12 -k "$keychain" -P "$DIST_CERT_PASSWORD" -T /usr/bin/codesign
-          # Lets codesign use the key without a password prompt.
+          # Allow codesign without a prompt
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain"
 
-      # The attempt number keeps the build number unique when a run is rerun.
-      # Renaming this file restarts run_number, and Apple refuses build numbers it has seen.
+      # See docs/adr/0002-testflight-releases.md
       - name: Archive
         id: archive
         env:
@@ -106,7 +104,7 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" 2>&1 | xcbeautify --renderer github-actions --preserve-unbeautified
           echo "build-number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
 
-      # By default the export may replace the build number.
+      # See docs/adr/0002-testflight-releases.md
       - name: Export IPA
         run: |
           cat > "$RUNNER_TEMP/signing/export.plist" <<EOF
@@ -130,7 +128,7 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/signing/export.plist" \
             -exportPath "$RUNNER_TEMP/export" 2>&1 | xcbeautify --renderer github-actions --preserve-unbeautified
 
-      # Public repo: anyone signed in to GitHub can download this, so only the IPA goes in.
+      # See docs/adr/0002-testflight-releases.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ipa
@@ -145,7 +143,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/signing" "$RUNNER_TEMP/SteelLedger.xcarchive" "$RUNNER_TEMP/export"
           rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
 
-  # Separate job so a failed upload can be rerun without rebuilding.
+  # See .github/CONTRIBUTING.md
   upload:
     name: upload
     needs: build
@@ -163,9 +161,7 @@ jobs:
           name: ipa
           path: ${{ runner.temp }}/ipa
 
-      # altool can exit 0 after a rejection or without a verdict, so only a VALID
-      # status passes. Plain text, because its JSON output can lose the reason when
-      # Apple's processing fails.
+      # See docs/adr/0002-testflight-releases.md
       - name: Upload and wait for processing
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

@@ -33,4 +33,6 @@ There are two apps, dev and release, each with its own bundle ID.
 - The API key can't create distribution certificates or users, but it does reach every app on the team.
 - The certificate and profiles last about a year and are renewed by hand. Nothing in CI warns before they expire, only a calendar reminder.
 - TestFlight builds expire after 90 days, so a quiet project needs a new build to keep the app usable.
-- The signed app is kept as an artifact for 1 day, and any signed-in GitHub user can download it. It holds no private keys, but the team ID can be read from it.
+- The signed app is kept as an artifact for 1 day, and any signed-in GitHub user can download it, so nothing else goes in the artifact. It holds no private keys, but the team ID can be read from it.
+- Apple refuses a build number it has seen. The number is the workflow's run number and attempt, so reruns stay unique, but renaming `testflight.yml` starts the count again. The export has to be told to keep the number.
+- `altool` can exit 0 after a rejection or without a verdict, so only a `VALID` status passes. Its output stays plain text, because the JSON can lose the reason when Apple's processing fails.
