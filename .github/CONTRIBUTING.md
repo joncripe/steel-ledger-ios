@@ -40,7 +40,7 @@ Ticket work is one commit with the key and a brief title: `TSL-123 Brief title`.
 - Before pushing from a Mac, run `xcrun swift-format format --in-place --recursive .` and `swiftlint lint --strict`. CI runs these checks and the tests. PRs that only change `.md` files, `.claude/`, `.github/`, `.gitignore`, `CODEOWNERS` or `LICENSE` skip the build, except when they change `ci.yml`. For those, `ci-generic.yml` reports the `check` that merging needs, so keep its paths the opposite of the ones in `ci.yml`. Only `ci.yml` itself is in both. `screenshots.yml` skips the same files, but runs when it changes itself instead of `ci.yml`.
 - `ci-generic.yml` also lints the workflows, and the length and new comments of the scripts in `.github/scripts/`.
 - Fill out the PR template.
-- Start the description with "In this PR I:" and a short list. `pebble / check` looks at that, the branch name, the commit titles and the comments in Terraform, Python and YAML files. Before pushing, run `npx "github:mostlybirds/pebble#d7642baa3a7bf4d3fb253dbff7d24a8943812b0e" rules`, which checks all but the description and needs Node.js 24 or newer. Keep its commit the same as the one in `pebble.yml`.
+- Start the description with "In this PR I:" and a short list. `pebble / check` looks at that, the branch name, the commit titles and the comments in Terraform, Python and YAML files. Before pushing, run `npx "@mostlybirds/pebble@1.0.0" rules`, which checks all but the description and needs Node.js 24 or newer. Keep its version the same as the one in `pebble.yml`.
 - `main` is protected, and CI must pass before merging.
 - New architecturally significant decision? Add an ADR to [`docs/adr`](../docs/adr), don't only describe it in a PR.
 
